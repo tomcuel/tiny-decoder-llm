@@ -1,0 +1,7 @@
+# 49M parameters with the SmolLM2 tokenizer, sized for a 16 GB Kaggle T4: 512d × 8L, GQA 8/4
+vocab_size: 0
+context_len: 1024
+d_model: 512
+n_layers: 8
+n_heads: 8
+n_kv_heads: 4

@@ -1,0 +1,19 @@
+# SmolLM2-135M -> chat assistant on smol-smoltalk (T4 settings: 4 × 8 = 32 conversations / step)
+data:
+  name: fineweb-edu          # forgetting check on the pre-training val tokens, if already tokenized
+  tokenizer: hf
+  hf_repo: HuggingFaceTB/SmolLM2-135M
+sft:
+  base: HuggingFaceTB/SmolLM2-135M
+  batch_size: 4
+  grad_accum: 8
+  epochs: 1
+  max_lr: 1.0e-4
+  warmup_steps: 100
+  eval_every: 200
+  max_len: 1024
+  n_examples: 50000
+  n_test: 500
+  hellaswag_n: 500
+  compare_repo: HuggingFaceTB/SmolLM2-135M-Instruct
+  run_name: sft_smoltalk
