@@ -1,0 +1,14 @@
+# Preinstalled in Kaggle's image
+# The repo runs from its root, without `pip install -e .`
+torch>=2.1
+numpy
+pyyaml
+tokenizers
+datasets
+gradio
+huggingface_hub
+safetensors
+tensorboard
+matplotlib
+transformers
+pytest

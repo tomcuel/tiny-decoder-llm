@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tdllm"
+version = "0.1.0"
+description = "A from-scratch decoder-only LLM in PyTorch: BPE tokenizer, Llama architecture, FineWeb-Edu pre-training, SFT, HellaSwag."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "torch>=2.1",
+    "numpy",
+    "pyyaml",
+    "tokenizers",
+    "datasets",
+    "huggingface_hub",
+    "safetensors",
+    "tensorboard",
+    "matplotlib",
+    "transformers",
+    "pytest",
+]
+
+[tool.setuptools.packages.find]
+include = ["tdllm*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]   # run from the repo without installing it
+testpaths = ["tests"]
+markers = ["slow: needs network access (Hugging Face Hub)"]
