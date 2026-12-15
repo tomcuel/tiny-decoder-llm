@@ -1,0 +1,7 @@
+# ~1M parameters with a 512-token BPE: quick checks and tests
+vocab_size: 0          # from the tokenizer
+context_len: 128
+d_model: 128
+n_layers: 4
+n_heads: 4
+n_kv_heads: 2

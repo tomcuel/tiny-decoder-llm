@@ -1,0 +1,17 @@
+# Smoke test: ~2M tokens of FineWeb-Edu, 512-token from-scratch BPE tokenizer, ~1M params, 50 steps (< 2 min, even on CPU)
+model: ../model/llama_tiny.yaml
+data:
+  name: fineweb-edu
+  tokenizer: bpe             # trained on the first 1M characters of the corpus
+  bpe_vocab_size: 512
+  train_tokens: 2_000_000
+  val_tokens: 20000
+train:
+  batch_size: 16
+  max_steps: 50
+  max_lr: 2.0e-3
+  warmup_steps: 5
+  eval_interval: 25
+  log_interval: 5
+  eval_tokens: 8192
+  run_name: cpu_debug

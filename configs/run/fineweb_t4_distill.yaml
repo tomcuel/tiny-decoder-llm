@@ -1,0 +1,24 @@
+# fineweb_t4 distilled from SmolLM2-135M (same 49k tokenizer). One step ≈ 2× a plain one:
+# compare with fineweb_t4 at equal tokens AND at equal compute (`python -m tdllm.train.sizing` prints the steps).
+model: ../model/llama_t4.yaml
+data:
+  name: fineweb-edu
+  tokenizer: hf
+  hf_repo: HuggingFaceTB/SmolLM2-135M
+  train_tokens: 500_000_000
+  val_tokens: 2_000_000
+train:
+  batch_size: 4              # micro-batch 4 × 32 = same 131k tokens / step as fineweb_t4, but the
+  grad_accum: 32             # 49k-token logits of two models fit in a T4's 16 GB
+  max_lr: 1.0e-3
+  min_lr_ratio: 0.1
+  warmup_steps: 300
+  eval_interval: 250
+  log_interval: 25
+  hellaswag_n: 500
+  compile: true
+  run_name: fineweb_t4_distill
+distill:
+  teacher: HuggingFaceTB/SmolLM2-135M
+  alpha: 0.5
+  tau: 1.0
