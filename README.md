@@ -1,10 +1,11 @@
 # tiny-decoder-llm
 
-> A from-scratch Llama-style LLM in PyTorch: BPE tokenizer, pre-training on FineWeb-Edu, chat fine-tuning (SFT), knowledge distillation from SmolLM2, HellaSwag evaluation and a look inside the trained model
+> A from-scratch Llama-style LLM in PyTorch: BPE tokenizer, pre-training on FineWeb-Edu, chat fine-tuning (SFT), knowledge distillation from SmolLM2, HellaSwag evaluation and a look inside the trained model, with the models published on Hugging Face and an online demo that runs them in the browser
 
-[![Open in Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/tomcuel/tiny-decoder-llm/blob/main/notebooks/02_pretrain.ipynb)
+[![Online demo on Hugging Face Spaces](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-online%20demo-FFD21E)](https://huggingface.co/spaces/tomcuel/tiny-decoder-llm)
 [![Pre-trained model on Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-pre--trained%20model-FFD21E)](https://huggingface.co/tomcuel/tdllm-fineweb-t4)
 [![Chat model on Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-chat%20model-FFD21E)](https://huggingface.co/tomcuel/tdllm-sft-smoltalk)
+[![Open in Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/tomcuel/tiny-decoder-llm/blob/main/notebooks/02_pretrain.ipynb)
 
 **Contents**:
 1. [What was built](#1-what-was-built)
@@ -99,29 +100,33 @@ Each module is also a command, which a notebook cell runs with `!python -m ...`.
 | `python -m tdllm.use.generate --model M "prompt"` | continue a text |
 | `python -m tdllm.use.chat --model M` | chat (`reset`, `quit`) |
 | `python -m tdllm.use.app --complete M --chat M` | the web page, on the computer ([section 5](#5-trying-the-models)) |
-| `python -m tdllm.use.publish model` / `space` | put a model with its training curves on Hugging Face, or the web page on a Space (PRO account) |
+| `python -m tdllm.use.publish model` / `space` | put a model with its training curves on Hugging Face, or the online page on a static Space ([section 5](#5-trying-the-models)) |
 
 The quickest check is `python -m tdllm.train.pretrain --config configs/run/cpu_debug.yaml`: a ~1M-parameter model for 50 steps, in under 2 minutes even on CPU.
 
 
 ## 5. Trying the models
-**The two models are on Hugging Face:** [tomcuel/tdllm-fineweb-t4](https://huggingface.co/tomcuel/tdllm-fineweb-t4), the pre-trained model, and [tomcuel/tdllm-sft-smoltalk](https://huggingface.co/tomcuel/tdllm-sft-smoltalk), the chat model. Each page shows the run's training curves in a **Training metrics** tab (a live TensorBoard).
+**Online:** [huggingface.co/spaces/tomcuel/tiny-decoder-llm](https://huggingface.co/spaces/tomcuel/tiny-decoder-llm), a page with two tabs, **Continue a text** for the pre-trained model and **Chat** for the model after SFT. The models run in the visitor's browser (transformers.js), so the page is free to host and nothing is sent to a server. The first use of a tab downloads its model (98 MB and 270 MB), then the browser keeps it. Left, the pre-trained model continues "Three ways to save water are"; right, the chat model answers "Give me three tips to sleep better."
 
-**A web page** with two tabs, **Continue a text** for the pre-trained model and **Chat** for the model after SFT, runs on the computer and downloads the models from Hugging Face the first time:
+<p align="center">
+  <img src="docs/figures/space_chat.png" width="90%" alt="The online demo: on the left, the pre-trained model continues a text; on the right, the chat model answers a question, both running in the browser">
+</p>
+
+**The two models** are [tomcuel/tdllm-fineweb-t4](https://huggingface.co/tomcuel/tdllm-fineweb-t4) and [tomcuel/tdllm-sft-smoltalk](https://huggingface.co/tomcuel/tdllm-sft-smoltalk). Each page shows the run's training curves in a **Training metrics** tab (a live TensorBoard), and the models also load with `transformers`.
+
+**On the computer**, the same page with Gradio, or the terminal ([section 4](#4-configs-and-commands)). Both take a published repo, a `.pt` checkpoint or a SmolLM2 repo:
 
 ```bash
 python -m tdllm.use.app --complete tomcuel/tdllm-fineweb-t4 --chat tomcuel/tdllm-sft-smoltalk
 ```
 
-The page opens at http://127.0.0.1:7860. Generation runs on the CPU or the Mac's GPU, a few seconds per answer. `--share` also gives a temporary public `gradio.live` link, which works while the command runs. `--complete` and `--chat` also take a local `best.pt`.
-
-**In a terminal**, `use.generate` and `use.chat` ([section 4](#4-configs-and-commands)) take the same models, a `.pt` checkpoint or a SmolLM2 repo:
-
 ```bash
 python -m tdllm.use.chat --model tomcuel/tdllm-sft-smoltalk
 ```
 
-**To publish a model**, replacing `<user>` with a Hugging Face username. The models are **public** (`--private` keeps them private).
+The page opens at http://127.0.0.1:7860; `--share` also gives a temporary public `gradio.live` link, which works while the command runs.
+
+**To publish**, replacing `<user>` with a Hugging Face username. Everything is **public** (`--private` keeps a model private, but the online page can't read it then).
 
 1. Log in, once. First create a token: on [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens), **Create new token → Write**, give it a name, **Create token**, and copy it (it starts with `hf_` and is only shown once). Then run:
 
@@ -130,24 +135,34 @@ python -m tdllm.use.chat --model tomcuel/tdllm-sft-smoltalk
    ```
 
    At `Enter your token (input will not be visible)`, paste the token and press Enter: nothing appears while pasting, which is normal. At `Add token as git credential? (Y/n)`, `n` is enough, since publishing does not use git. `hf auth whoami` then prints the username to use below.
-2. The pre-trained model:
+2. Install the ONNX export, once (not in `requirements.txt`, which is for Kaggle):
+
+   ```bash
+   pip install "optimum-onnx[onnxruntime]" accelerate
+   ```
+3. The pre-trained model:
 
    ```bash
    python -m tdllm.use.publish model --ckpt checkpoints/fineweb_t4/best.pt --repo <user>/tdllm-fineweb-t4
    ```
-3. The chat model:
+4. The chat model:
 
    ```bash
    python -m tdllm.use.publish model --ckpt checkpoints/sft_smoltalk/best.pt --repo <user>/tdllm-sft-smoltalk
    ```
+5. The page:
 
-Each upload holds the fp16 weights, the config and the tokenizer (about 150 MB for `fineweb_t4`, 330 MB for `sft_smoltalk`), a model card, and the run's TensorBoard logs from `runs/<run>/`. `--dry-run FOLDER` writes the files without uploading.
+   ```bash
+   python -m tdllm.use.publish space --repo <user>/tiny-decoder-llm --complete <user>/tdllm-fineweb-t4 --chat <user>/tdllm-sft-smoltalk
+   ```
 
-**A Hugging Face Space** would put the web page online, but Gradio Spaces need a PRO account, even on the free CPU. With one, this uploads `tdllm/` and a two-line `app.py`, and the page is at `https://huggingface.co/spaces/<user>/tiny-decoder-llm` after a few minutes of building:
+What each command sends:
 
-```bash
-python -m tdllm.use.publish space --repo <user>/tiny-decoder-llm --complete <user>/tdllm-fineweb-t4 --chat <user>/tdllm-sft-smoltalk
-```
+- **`model`** (a few minutes) uploads `model.pt` (fp16 weights, config and tokenizer, for this repository's code), the run's TensorBoard logs from `runs/<run>/` and a model card. It also uploads the same weights in Llama format (`config.json`, `model.safetensors`, tokenizer files) for `transformers`, and `onnx/model.onnx` for the browser. Before uploading, the ONNX model is checked against the original on a chat example: the same top token at every position. Without `optimum`, or for a model with the from-scratch BPE tokenizer, only the first files go. About 330 MB for `fineweb_t4` and 830 MB for `sft_smoltalk`.
+- **`space`** uploads the page of `tdllm/use/web/` and a `models.json` naming the two repos, as a **static** Space: free, unlike a Gradio Space, which needs a PRO account.
+- **`--dry-run FOLDER`** writes the files without uploading.
+
+The ONNX model keeps its weights in fp16 (half the download) but computes in fp32: the chat model's activations reach about 22,700, so a full fp16 model overflows (fp16 stops at 65,504) and int8 changes 30% of its predictions. At temperature 0, the page writes exactly the text of `use.generate` and `use.chat`.
 
 
 ## 6. Keeping the results
